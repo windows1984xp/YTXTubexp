@@ -254,16 +254,12 @@ class MainActivity : ComponentActivity() {
 
 enum class Tab(val defaultLabel: String, val icon: ImageVector, val selectedIcon: ImageVector) {
     Home("Home", Icons.Outlined.Home, Icons.Rounded.Home),
-    Music("Music", Icons.Outlined.MusicNote, Icons.Rounded.MusicNote),
-    Shorts("Shorts", Icons.Outlined.PlayCircle, Icons.Rounded.PlayCircle),
     Library("Library", Icons.Outlined.VideoLibrary, Icons.Rounded.VideoLibrary),
     Downloads("Saved", Icons.Outlined.Download, Icons.Rounded.Download);
 
     val label: String
         get() = when (this) {
             Home -> I18n.t("tab_home", defaultLabel)
-            Music -> I18n.t("tab_music", defaultLabel)
-            Shorts -> I18n.t("tab_shorts", defaultLabel)
             Library -> I18n.t("tab_library", defaultLabel)
             Downloads -> I18n.t("tab_downloads", defaultLabel)
         }
@@ -294,10 +290,6 @@ fun YtxTubeApp() {
     var isShortsCommentsOpen by remember { mutableStateOf(false) }
 
 
-    LaunchedEffect(tab) { if (tab == Tab.Shorts && player.isPlaying) player.togglePlay() }
-    LaunchedEffect(ShortsSuggestionSettings.enabled) {
-        if (!ShortsSuggestionSettings.enabled && tab == Tab.Shorts) tab = Tab.Home
-    }
     LaunchedEffect(openSearch) { if (openSearch) search.reset() }
 
     var channelState by remember { mutableStateOf<ChannelState?>(null) }
@@ -309,19 +301,6 @@ fun YtxTubeApp() {
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(1_400)
         updateState.check()
-    }
-    // Warm the Shorts feed + the first few stream extractions in the
-    // background so opening the Shorts tab is instant instead of waiting on
-    // feed requests and per-Short extraction.
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(2_000)
-        runCatching {
-            val page = InnerTube.shorts()
-            if (page.videos.isNotEmpty()) {
-                ShortsWarmCache.store(page)
-                StreamCache.prefetchAll(page.videos.take(3).map { it.id })
-            }
-        }
     }
     // TV: a D-pad remote is dead until something holds focus, and focus is
     // lost whenever the focused screen leaves composition. Give the bottom
@@ -430,7 +409,7 @@ fun YtxTubeApp() {
     }
 
     val isVideoPlaying = player.isPlaying && !player.isMusicMode
-    val isShortsPlaying = (tab == Tab.Shorts || shortsEntry != null) && mainActivity?.shortsPlayerHolder?.isPlaying == true
+    val isShortsPlaying = false
 
     LaunchedEffect(isVideoPlaying, isShortsPlaying, player.videoAspect) {
         if (isShortsPlaying) {
@@ -444,19 +423,7 @@ fun YtxTubeApp() {
 
     fun handleIntent(inIntent: Intent?) {
         val target = parseIncomingIntent(inIntent) ?: return
-        if (target.isShort) {
-            shortsEntry = VideoItem(
-                id = target.videoId,
-                title = "",
-                channel = "",
-                channelUrl = null,
-                thumbnail = "https://i.ytimg.com/vi/${target.videoId}/hqdefault.jpg",
-                avatar = null,
-                durationSec = 0L,
-                views = 0L,
-                uploaded = null,
-            )
-        } else {
+        run {
             player.open(
                 VideoItem(
                     id = target.videoId,
@@ -540,12 +507,7 @@ fun YtxTubeApp() {
     BackHandler(enabled = !player.expanded && openSettings) { openSettings = false }
     BackHandler(enabled = !player.expanded && openAllSubscriptions && openChannel == null) { openAllSubscriptions = false }
     BackHandler(enabled = !player.expanded && tab != Tab.Home && openPlaylist == null && openChannel == null && !openAllSubscriptions) {
-        if (tab == Tab.Shorts && isShortsPlaying && pip.supported) {
-            val entered = pip.enter(9f / 16f)
-            if (!entered) tab = Tab.Home
-        } else {
-            tab = Tab.Home
-        }
+        tab = Tab.Home
     }
     BackHandler(enabled = !player.expanded && openSearch) { openSearch = false }
     BackHandler(enabled = !player.expanded && openPlaylist != null) { openPlaylist = null }
@@ -685,32 +647,12 @@ fun YtxTubeApp() {
                 Tab.Home -> HomeScreen(
                     lib, contentPadding, onOpen = player::open, onSearch = { openSearch = true },
                     onSignIn = { signingIn = true }, onAccount = { openSettings = true },
-                    onOpenShorts = { item -> shortsEntry = item },
+                    onOpenShorts = { item -> player.open(item) },
                     scrollToTop = scrollToTop[Tab.Home] ?: 0,
-                )
-                Tab.Music -> MusicScreen(
-                    lib, contentPadding, onOpen = player::openMusic, onSearch = { openSearch = true },
-                    onAccount = { openSettings = true },
-                    onPlayNext = player::playNextMusic,
-                    onOpenQueue = { items, index -> player.openMusicQueue(items, index) },
-                    scrollToTop = scrollToTop[Tab.Music] ?: 0,
-                )
-                Tab.Shorts -> ShortsScreen(
-                    onBack = { tab = Tab.Home },
-                    onSignIn = { signingIn = true },
-                    onSearch = { openSearch = true },
-                    bottomInset = navTop + 12.dp,
-                    active = openChannel == null && !openSearch && !openSettings,
-                    onOpenChannel = { url ->
-                        player.expanded = false
-                        if (channelState?.url != url) channelState = ChannelState(url, scope)
-                        openChannel = url
-                    },
-                    onCommentsOpenChange = { isShortsCommentsOpen = it },
                 )
                 Tab.Library -> LibraryScreen(
                     lib, contentPadding, onOpen = player::open, onOpenPlaylist = { ref -> if (ref.id == "DL") tab = Tab.Downloads else openPlaylist = ref },
-                    onOpenShorts = { shortsEntry = it },
+                    onOpenShorts = { player.open(it) },
                     onOpenChannel = { url ->
                         player.expanded = false
                         if (channelState?.url != url) channelState = ChannelState(url, scope)
@@ -726,7 +668,7 @@ fun YtxTubeApp() {
                     onOpen = player::open,
                     onOpenMusic = player::openMusic,
                     onBrowse = { tab = Tab.Home },
-                    onBrowseMusic = { tab = Tab.Music },
+                    onBrowseMusic = { tab = Tab.Home },
                     onSearch = { openSearch = true },
                     onAccount = { openSettings = true },
                     scrollToTop = scrollToTop[Tab.Downloads] ?: 0,
@@ -793,10 +735,7 @@ fun YtxTubeApp() {
                     contentPadding,
                     onBack = { openChannel = null },
                     onOpen = player::open,
-                    onOpenShort = { video ->
-                        player.expanded = false
-                        shortsEntry = video
-                    },
+                    onOpenShort = { video -> player.open(video) },
                     onMessage = { player.actionMessage = it },
                 )
             }
@@ -832,7 +771,7 @@ fun YtxTubeApp() {
 
         }
 
-        if (hasMini && !openSettings && tab != Tab.Shorts && shortsEntry == null) {
+        if (hasMini && !openSettings && shortsEntry == null) {
             val dismiss = remember { androidx.compose.animation.core.Animatable(0f) }
             LaunchedEffect(player.current?.id) { dismiss.snapTo(0f) }
             val dismissDistance = with(density) { 56.dp.toPx() }
@@ -927,11 +866,11 @@ fun YtxTubeApp() {
         }
 
 
-        val showBottomBar = !openSettings && shortsEntry == null && !pip.active && (tab != Tab.Shorts || !isShortsCommentsOpen)
+        val showBottomBar = !openSettings && shortsEntry == null && !pip.active
         // TV gets a YouTube-TV-style side rail (right edge) instead of the
         // bottom bar; phones/tablets keep the liquid bottom bar as-is.
         if (TvMode.isTv && showBottomBar) {
-            val railTabs = Tab.entries.filter { it != Tab.Shorts || ShortsSuggestionSettings.enabled }
+            val railTabs = Tab.entries
             TvSideRail(
                 tabs = railTabs,
                 selected = tab,
@@ -956,42 +895,23 @@ fun YtxTubeApp() {
             // the suggestions toggle), so the indicator index and the tab
             // count must come from that same filtered list — using the full
             // Tab.entries here shifted the pill one slot off its tab.
-            val visibleTabs = Tab.entries.filter { it != Tab.Shorts || ShortsSuggestionSettings.enabled }
+            val visibleTabs = Tab.entries
             LiquidBottomBar(
                 selectedTabIndex = { visibleTabs.indexOf(tab).coerceAtLeast(0) },
                 onTabSelected = { index -> visibleTabs.getOrNull(index)?.let(selectTab) },
                 backdrop = pageBackdrop,
                 tabsCount = visibleTabs.size,
-                isDarkSurface = tab == Tab.Shorts,
+                isDarkSurface = false,
                 modifier = Modifier.fillMaxWidth(),
                 focusRequester = tvBarFocus,
             ) {
                 visibleTabs.forEach { t ->
-                    LiquidNavTab(t, t == tab, isDarkSurface = tab == Tab.Shorts) { selectTab(t) }
+                    LiquidNavTab(t, t == tab, isDarkSurface = false) { selectTab(t) }
                 }
             }
         }
 
 
-
-        shortsEntry?.let { entry ->
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
-                ShortsScreen(
-                    onBack = { shortsEntry = null },
-                    onSignIn = { signingIn = true },
-                    onSearch = { openSearch = true },
-                    bottomInset = 12.dp,
-                    startItem = entry,
-                    active = openChannel == null && !openSearch,
-                    onOpenChannel = { url ->
-                        shortsEntry = null
-                        player.expanded = false
-                        if (channelState?.url != url) channelState = ChannelState(url, scope)
-                        openChannel = url
-                    },
-                )
-            }
-        }
 
         if (showFullscreen) {
             Box(Modifier.fillMaxSize().layerBackdrop(playerBackdrop)) {
@@ -1182,7 +1102,7 @@ private fun NavPill(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier =
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Tab.entries.filter { it != Tab.Shorts || ShortsSuggestionSettings.enabled }.forEach { t ->
+            Tab.entries.forEach { t ->
                 val active = t == selected
                 val contentColor by animateColorAsState(
                     if (active) c.onSurface else c.onSurfaceVariant,

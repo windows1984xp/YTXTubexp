@@ -1329,15 +1329,6 @@ private fun GeneralModificationContent(context: Context) {
 
         HorizontalDivider(color = c.onSurface.copy(alpha = 0.08f))
 
-        SettingsSwitchRow(
-            title = I18n.t("shorts_suggestions", "Shorts suggestions"),
-            subtitle = I18n.t("shorts_suggestions_sub", "Show the Shorts tab and suggest short videos"),
-            checked = ShortsSuggestionSettings.enabled,
-            onCheckedChange = { ShortsSuggestionSettings.set(it) },
-        )
-
-        HorizontalDivider(color = c.onSurface.copy(alpha = 0.08f))
-
         Spacer(Modifier.height(8.dp))
         Text(
             text = I18n.t("sponsorblock", "SponsorBlock"),
