@@ -1,0 +1,105 @@
+commit: beb599045bc67f38973fc37bd565f62706f6d8e3
+branch: xp-ytx
+result: success
+----- errors -----
+----- last 100 lines -----
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+> Task :app:mergeReleaseArtProfile
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:expandReleaseL8ArtProfileWildcards
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:generateReleaseBuildConfig
+> Task :app:generateReleaseResources
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:packageReleaseResources
+> Task :app:processReleaseNavigationResources
+> Task :app:javaPreCompileRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseRFile
+> Task :app:compileReleaseNavigationResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:mergeReleaseResources
+> Task :app:processReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/Downloads.kt:962:12 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/GlassNavBar.kt:97:53 'static field VIBRATOR_SERVICE: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/Hdr.kt:34:80 'val defaultDisplay: Display!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/Hdr.kt:35:52 'val supportedHdrTypes: IntArray!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/HdrFormats.kt:245:18 'field fps: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/HdrItags.kt:42:47 Unchecked cast of 'Any!' to 'Array<ItagItem>'.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/HdrItags.kt:54:25 'field fps: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/MainActivity.kt:248:39 'val supportedHdrTypes: IntArray!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/MusicScreen.kt:444:68 Condition is always 'true'.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/MusicScreen.kt:674:35 'val Icons.Rounded.QueueMusic: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.QueueMusic.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/PlaybackBandwidth.kt:21:8 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/PlayerState.kt:822:48 Unnecessary safe call on a non-null receiver of type 'MediaController'.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/PlayerState.kt:831:48 Unnecessary safe call on a non-null receiver of type 'MediaController'.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/Screens.kt:771:56 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/SettingsScreen.kt:1969:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Profile'.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/SettingsScreen.kt:1969:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/VideoView.kt:252:21 'fun rememberTransformableState(onTransformation: (Float, Offset, Float) -> Unit): TransformableState' is deprecated. Prefer remembering a TransformableState with a onTransformation lambda that takes the centroid. This centroid (if specified) is the point at which zooming or rotation should happen around which allows for more natural transformations.
+w: file:///home/runner/work/YTXTubexp/YTXTubexp/app/src/main/java/com/tensei/ytxtube/potoken/PoTokenGenerator.kt:29:24 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseJavaResource
+> Task :app:produceReleaseComposeMapping
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:optimizeReleaseResources
+> Task :app:l8DexDesugarLibRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1798191673438.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/YTXTubexp/YTXTubexp/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 20s
+52 actionable tasks: 52 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
