@@ -67,7 +67,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          cp "$apk" YTX-test.apk
-          gh release delete ytx-test -y --cleanup-tag || true
-          gh release create ytx-test YTX-test.apk --target "${GITHUB_SHA}" \
-            --title "YTX test build" --notes "Test build from branch ${GITHUB_REF_NAME} (Music and Shorts removed). Signed with a debug key." --prerelease
+          cp "$apk" CrystalPlay-test.apk
+          gh release delete crystalplay-test -y --cleanup-tag || true
+          gh release create crystalplay-test CrystalPlay-test.apk --target "${GITHUB_SHA}" \
+            --title "Crystal Play test build" --notes "Test build from branch ${GITHUB_REF_NAME} (Music and Shorts removed). Signed with a debug key." --prerelease

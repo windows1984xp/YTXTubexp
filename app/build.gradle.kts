@@ -9,7 +9,7 @@ android {
     compileSdkMinor = 0
 
     defaultConfig {
-        applicationId = "com.tensei.ytxtube"
+        applicationId = "com.crystalplay.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 230
