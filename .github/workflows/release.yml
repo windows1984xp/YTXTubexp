@@ -1,64 +1,69 @@
-name: Build & Release
+name: Crystal Play release
 
+# Builds the official, signed APK and publishes a GitHub release.
+# Start it by pushing a tag like cp-v1.0.0, or run it by hand.
 on:
   push:
     tags:
-      - 'v*'
+      - 'cp-v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number, for example 1.0.0"
+        required: true
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      KEYSTORE_B64: ${{ secrets.CRYSTAL_KEYSTORE_B64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.CRYSTAL_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: crystalplay
+      KEY_PASSWORD: ${{ secrets.CRYSTAL_KEYSTORE_PASSWORD }}
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - name: Work out the version
+        id: ver
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then v="${{ github.event.inputs.version }}"; else v="${GITHUB_REF_NAME#cp-v}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Check the signing key is there
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "The signing key secrets are missing. Not building an unsigned release."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > app/release.keystore
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: false
-
-      - name: Grant Execute Permission for Gradlew
-        run: chmod +x gradlew
-
-      - name: Build Release APK
-        run: ./gradlew :app:assembleRelease --stacktrace
-
-      - name: Prepare APK Artifact
-        run: cp app/build/outputs/apk/release/app-release.apk YTXTube.apk
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: YTXTube
-          path: YTXTube.apk
-
-      - name: Set Release Title
-        id: release_title
-        if: startsWith(github.ref, 'refs/tags/')
-        run: echo "title=YTXTube ${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
-
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          name: ${{ steps.release_title.outputs.title }}
-          files: YTXTube.apk
-          body: |
-            • Fixed Shorts — plays instantly, no stopping.
-            • Fixed downloads and merging — faster, with proper resume.
-            • Fixed History, Subscriptions and Comments.
-            • Fixed TV remote, Library and player issues.
-          draft: false
-          prerelease: false
+      - name: Build the signed APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :app:assembleRelease
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8"
+      - name: Check who signed it
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$apk" | tee sign.txt
+          grep -q "CN=Crystal Play" sign.txt || { echo "Not signed with the Crystal Play key"; exit 1; }
+          cp "$apk" "CrystalPlay-${{ steps.ver.outputs.version }}.apk"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.ver.outputs.version }}"
+          gh release delete "cp-v$v" -y --cleanup-tag || true
+          gh release create "cp-v$v" "CrystalPlay-$v.apk" --target "${GITHUB_SHA}" \
+            --title "Crystal Play $v" \
+            --notes "Crystal Play $v. Signed with the Crystal Play release key, so later versions install over this one."
